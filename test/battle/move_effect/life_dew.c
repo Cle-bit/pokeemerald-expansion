@@ -1,6 +1,11 @@
 #include "global.h"
 #include "test/battle.h"
 
+ASSUMPTIONS
+{
+    ASSUME(GetMoveEffect(MOVE_LIFE_DEW) == EFFECT_LIFE_DEW);
+}
+
 DOUBLE_BATTLE_TEST("Life Dew fails if user and partner are both at full hp")
 {
     GIVEN {
@@ -82,6 +87,27 @@ DOUBLE_BATTLE_TEST("Life Dew only works on partner if user is at full hp")
         ANIMATION(ANIM_TYPE_MOVE, MOVE_LIFE_DEW, playerLeft);
         NOT HP_BAR(playerLeft);
         HP_BAR(playerRight);
+    }
+}
+
+DOUBLE_BATTLE_TEST("Life Dew does not heal an ally affected by Psychic Noise")
+{
+    GIVEN {
+        ASSUME(MoveHasAdditionalEffect(MOVE_PSYCHIC_NOISE, MOVE_EFFECT_PSYCHIC_NOISE));
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(opponentLeft, MOVE_PSYCHIC_NOISE, target: playerRight); }
+        TURN { MOVE(playerLeft, MOVE_LIFE_DEW); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_PSYCHIC_NOISE, opponentLeft);
+        HP_BAR(playerRight);
+        NONE_OF {
+            ANIMATION(ANIM_TYPE_MOVE, MOVE_LIFE_DEW, playerLeft);
+            HP_BAR(playerRight);
+        }
     }
 }
 

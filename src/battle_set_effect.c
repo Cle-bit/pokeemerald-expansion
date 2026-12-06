@@ -3873,7 +3873,8 @@ static void HandleSetEffectCorrosiveGas(struct BattleCalcValues *cv, struct SetE
 
 static void HandleSetEffectLifeDew(struct BattleCalcValues *cv, struct SetEffect *se)
 {
-    if (gBattleMons[se->effectBattler].hp == gBattleMons[se->effectBattler].maxHP)
+    if (gBattleMons[se->effectBattler].hp == gBattleMons[se->effectBattler].maxHP
+     || gBattleMons[se->effectBattler].volatiles.healBlockTimer)
     {
         SetEffectFail(BattleScript_ButItFailedRet, cv->isStatusMove);
     }
